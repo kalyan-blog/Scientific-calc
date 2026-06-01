@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Solver</title>
+    <style>
+        body {
+            background-color: #202124;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Roboto', Arial, sans-serif;
+            color: #e8eaed;
+        }
+
+        .calculator {
+            width: 700px;
+            background-color: #202124;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .display-container {
+            background-color: #303134;
+            border-radius: 20px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            font-size: 24px;
+        }
+
+        .display {
+            width: 100%;
+            outline: none;
+            border: none;
+            background: transparent;
+            color: #e8eaed;
+            font-size: 24px;
+            text-align: right;
+            font-family: 'Consolas', monospace;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #5f6368;
+            margin-bottom: 15px;
+        }
+
+        .tab {
+            padding: 10px 15px;
+            cursor: pointer;
+            color: #9aa0a6;
+            font-size: 16px;
+            position: relative;
+        }
+
+        .tab.active {
+            color: #8ab4f8;
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: #8ab4f8;
+        }
+
+        .keyboard {
+            display: grid;
+            grid-template-columns: 3fr 4fr;
+            gap: 10px;
+        }
+
+        .function-pad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .numpad {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        button {
+            background-color: #303134;
+            color: #e8eaed;
+            border: none;
+            border-radius: 24px;
+            padding: 15px 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 50px;
+        }
+
+        button:hover {
+            background-color: #3c4043;
+        }
+
+        .btn-enter-algebra { background-color: #d0bcff !important; color: #381e72 !important; }
+        .btn-enter-trig { background-color: #9ed6a4 !important; color: #003912 !important; }
+        .btn-enter-calc { background-color: #ffb4ab !important; color: #690005 !important; }
+        
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: grid;
+        }
+        
+        .math-symbol {
+            font-family: 'Times New Roman', Times, serif;
+            font-style: italic;
+        }
+
+        .btn-black {
+            background-color: #3c4043; 
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <div class="display-container">
+            <input type="text" class="display" id="display" placeholder="|" readonly>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('algebra', this)">Algebra</div>
+            <div class="tab" onclick="switchTab('trig', this)">Trigonometry</div>
+            <div class="tab" onclick="switchTab('calc', this)">Calculus</div>
+        </div>
+
+        <div class="keyboard">
+            <!-- Dynamic Function Pad -->
+            <div class="function-pad-container">
+                <!-- Algebra -->
+                <div class="function-pad tab-content active" id="pad-algebra">
+                    <button onclick="append('^')">□<sup>□</sup></button>
+                    <button onclick="appendFunc('sqrt')">√□</button>
+                    <button onclick="append('<')"><</button>
+                    
+                    <button onclick="append('/')">□/□</button>
+                    <button onclick="appendFunc('abs')">|□|</button>
+                    <button onclick="append('≤')">≤</button>
+                    
+                    <button onclick="appendFunc('log10')">log<sub>□</sub></button>
+                    <button onclick="append('!')">□!</button>
+                    <button onclick="append('>')">></button>
+                    
+                    <button class="math-symbol" onclick="append('i')">i</button>
+                    <button onclick="append('%')">%</button>
+                    <button onclick="append('≥')">≥</button>
+                    
+                    <button class="math-symbol" onclick="append('x')">x</button>
+                    <button class="math-symbol" onclick="append('y')">y</button>
+                    <button onclick="calculate()">=</button>
+                </div>
+                
+                <!-- Trigonometry -->
+                <div class="function-pad tab-content" id="pad-trig">
+                    <button onclick="appendFunc('sin')">sin</button>
+                    <button onclick="appendFunc('cos')">cos</button>
+                    <button onclick="appendFunc('tan')">tan</button>
+                    
+                    <button onclick="appendFunc('csc')">csc</button>
+                    <button onclick="appendFunc('sec')">sec</button>
+                    <button onclick="appendFunc('cot')">cot</button>
+                    
+                    <button onclick="appendFunc('asin')">arcsin</button>
+                    <button onclick="appendFunc('acos')">arccos</button>
+                    <button onclick="appendFunc('atan')">arctan</button>
+                    
+                    <button onclick="append('²')">□<sup>2</sup></button>
+                    <button onclick="append('°')">□°</button>
+                    <button onclick="append('π')">π</button>
+                    
+                    <button class="math-symbol" onclick="append('x')">x</button>
+                    <button class="math-symbol" onclick="append('y')">y</button>
+                    <button onclick="calculate()">=</button>
+                </div>
+                
+                <!-- Calculus -->
+                <div class="function-pad tab-content" id="pad-calc">
+                    <button onclick="append('d/dx(')">d/d□</button>
+                    <button onclick="append('∞')">∞</button>
+                    <button onclick="appendFunc('root')"><sup>□</sup>√□</button>
+                    
+                    <button onclick="append('lim(')">lim<sub>□→□</sub></button>
+                    <button onclick="append('lim+(')">lim<sub>□→□⁺</sub></button>
+                    <button onclick="append('lim-(')">lim<sub>□→□⁻</sub></button>
+                    
+                    <button onclick="appendFunc('log')">log<sub>□</sub></button>
+                    <button onclick="appendFunc('C')">C(n,k)</button>
+                    <button onclick="appendFunc('P')">P(n,k)</button>
+                    
+                    <button onclick="append('∑(')">∑</button>
+                    <button onclick="append('∫(')">∫</button>
+                    <button onclick="append('∫_(')">∫<sub>□</sub><sup>□</sup></button>
+                    
+                    <button class="math-symbol" onclick="append('x')">x</button>
+                    <button class="math-symbol" onclick="append('y')">y</button>
+                    <button class="math-symbol" onclick="append('e')">e</button>
+                </div>
+            </div>
+
+            <!-- Standard Numpad -->
+            <div class="numpad">
+                <button onclick="append('(')">(</button>
+                <button onclick="append(')')">)</button>
+                <button onclick="backspace()">⌫</button>
+                <button onclick="clearDisplay()">AC</button>
+                
+                <button onclick="append('7')">7</button>
+                <button onclick="append('8')">8</button>
+                <button onclick="append('9')">9</button>
+                <button onclick="append('/')">÷</button>
+                
+                <button onclick="append('4')">4</button>
+                <button onclick="append('5')">5</button>
+                <button onclick="append('6')">6</button>
+                <button onclick="append('*')">×</button>
+                
+                <button onclick="append('1')">1</button>
+                <button onclick="append('2')">2</button>
+                <button onclick="append('3')">3</button>
+                <button onclick="append('-')">−</button>
+                
+                <button onclick="append('0')">0</button>
+                <button onclick="append('.')">.</button>
+                <button id="btn-enter" class="btn-enter-algebra" style="font-size: 24px;" onclick="calculate()">➤</button>
+                <button onclick="append('+')">+</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById('display');
+        const btnEnter = document.getElementById('btn-enter');
+        let expression = '';
+
+        function switchTab(tabId, element) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            element.classList.add('active');
+            
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById('pad-' + tabId).classList.add('active');
+            
+            btnEnter.className = '';
+            if(tabId === 'algebra') {
+                btnEnter.classList.add('btn-enter-algebra');
+                document.querySelector('.tab.active').style.color = '#8ab4f8';
+            } else if(tabId === 'trig') {
+                btnEnter.classList.add('btn-enter-trig');
+                document.querySelector('.tab.active').style.color = '#9ed6a4';
+            } else if(tabId === 'calc') {
+                btnEnter.classList.add('btn-enter-calc');
+                document.querySelector('.tab.active').style.color = '#ffb4ab';
+            }
+        }
+
+        function updateDisplay() {
+            display.value = expression;
+        }
+
+        function append(char) {
+            expression += char;
+            updateDisplay();
+        }
+
+        function appendFunc(funcName) {
+            expression += funcName + '(';
+            updateDisplay();
+        }
+
+        function clearDisplay() {
+            expression = '';
+            updateDisplay();
+        }
+
+        function backspace() {
+            expression = expression.slice(0, -1);
+            updateDisplay();
+        }
+
+        function factorial(n) {
+            if (n < 0) return NaN;
+            if (n === 0 || n === 1) return 1;
+            let result = 1;
+            for(let i = 2; i <= n; i++) result *= i;
+            return result;
+        }
+
+        function calculate() {
+            if (!expression) return;
+            try {
+                let evalString = expression
+                    .replace(/π/g, 'Math.PI')
+                    .replace(/e/g, 'Math.E')
+                    .replace(/×/g, '*')
+                    .replace(/÷/g, '/')
+                    .replace(/sqrt\(/g, 'Math.sqrt(')
+                    .replace(/sin\(/g, 'Math.sin((Math.PI/180)*')
+                    .replace(/cos\(/g, 'Math.cos((Math.PI/180)*')
+                    .replace(/tan\(/g, 'Math.tan((Math.PI/180)*')
+                    .replace(/asin\(/g, '(180/Math.PI)*Math.asin(')
+                    .replace(/acos\(/g, '(180/Math.PI)*Math.acos(')
+                    .replace(/atan\(/g, '(180/Math.PI)*Math.atan(')
+                    .replace(/csc\(/g, '1/Math.sin((Math.PI/180)*')
+                    .replace(/sec\(/g, '1/Math.cos((Math.PI/180)*')
+                    .replace(/cot\(/g, '1/Math.tan((Math.PI/180)*')
+                    .replace(/ln\(/g, 'Math.log(')
+                    .replace(/log10\(/g, 'Math.log10(')
+                    .replace(/\^/g, '**')
+                    .replace(/²/g, '**2'); 
+                
+                // Handle basic factorial (e.g. "5!")
+                if (evalString.includes('!')) {
+                    evalString = evalString.replace(/(\d+(?:\.\d+)?)!/g, 'factorial($1)');
+                }
+
+                // NOTE: Calculus commands (d/dx, lim, integrals) are placeholders
+                // as full algebraic symbolic evaluation requires a complex math parser like math.js
+                // It will only execute what JS eval can handle natively.
+                
+                let result = eval(evalString);
+                
+                if (result !== undefined) {
+                    result = Math.round(result * 10000000000) / 10000000000;
+                    expression = result.toString();
+                    updateDisplay();
+                }
+            } catch (error) {
+                expression = 'Error';
+                updateDisplay();
+                setTimeout(clearDisplay, 1500);
+            }
+        }
+
+        document.addEventListener('keydown', function(event) {
+            const key = event.key;
+            if ('0123456789.+-*/^!()%<=>'.includes(key)) {
+                append(key);
+            } else if (key === 'Enter' || key === '=') {
+                calculate();
+            } else if (key === 'Escape' || key.toLowerCase() === 'c') {
+                clearDisplay();
+            } else if (key === 'Backspace') {
+                backspace();
+            }
+        });
+    </script>
+</body>
+</html>
